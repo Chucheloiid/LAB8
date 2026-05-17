@@ -1,0 +1,13 @@
+body { margin: 0; font-family: Arial, sans-serif; background: #f0f2f5; }
+.container { display: flex; height: 100vh; }
+.sidebar { width: 220px; background: #2c3e50; color: white; padding: 15px; }
+.chat { flex: 1; display: flex; flex-direction: column; }
+.header { padding: 15px; background: #34495e; color: white; }
+.messages { flex: 1; padding: 20px; overflow-y: auto; background: #ecf0f1; }
+.message { background: white; padding: 10px 15px; margin: 8px 0; border-radius: 8px; max-width: 80%; }
+.time { font-size: 0.8em; color: #7f8c8d; }
+form { display: flex; padding: 10px; background: #34495e; }
+input { flex: 1; padding: 12px; border: none; border-radius: 5px 0 0 5px; }
+button { padding: 12px 20px; background: #e74c3c; color: white; border: none; border-radius: 0 5px 5px 0; cursor: pointer; }
+#users-list { list-style: none; padding: 0; }
+#users-list li { padding: 8px; border-bottom: 1px solid #34495e; }

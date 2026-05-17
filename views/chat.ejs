@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Чат</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <h2>Участники</h2>
+      <ul id="users-list"></ul>
+    </div>
+    
+    <div class="chat">
+      <div class="header">
+        <h1>Общий чат</h1>
+        <div id="status"></div>
+      </div>
+      
+      <div id="messages" class="messages"></div>
+      
+      <form id="form">
+        <input id="input" autocomplete="off" placeholder="Введите сообщение..." />
+        <button type="submit">Отправить</button>
+      </form>
+    </div>
+  </div>
+
+ <script>
+  const socket = io({
+    transports: ['websocket', 'polling']
+  });
+  
+  let myUsername = '';
+
+  function askUsername() {
+    myUsername = prompt('Введите ваше имя для чата:') || 'Пользователь' + Math.floor(Math.random()*1000);
+    socket.emit('set username', myUsername);
+  }
+
+  window.onload = askUsername;
+
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const messages = document.getElementById('messages');
+  const usersList = document.getElementById('users-list');
+  const status = document.getElementById('status');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (input.value) {
+      socket.emit('chat message', input.value);
+      input.value = '';
+    }
+  });
+
+  // Новое сообщение
+  socket.on('chat message', (data) => {
+    const item = document.createElement('div');
+    item.className = 'message';
+    const isMine = data.username === myUsername;
+    if (isMine) {
+      item.style.marginLeft = 'auto';
+      item.style.background = '#dcf8c6';
+    }
+    item.innerHTML = `
+      <strong>${isMine ? 'Вы' : data.username}</strong> 
+      <span class="time">${data.time}</span><br>
+      ${data.message}
+    `;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+  });
+
+  // Обновление списка пользователей
+  socket.on('users list', (users) => {
+    updateUsersList(users);
+  });
+
+  // Уведомления
+  socket.on('user joined', (data) => {
+    status.textContent = `${data.username} присоединился`;
+    setTimeout(() => status.textContent = '', 3000);
+  });
+
+  socket.on('user left', (data) => {
+    status.textContent = `${data.username} вышел`;
+    setTimeout(() => status.textContent = '', 3000);
+  });
+
+  function updateUsersList(users) {
+    usersList.innerHTML = '';
+    if (users) {
+      users.forEach(user => {
+        const li = document.createElement('li');
+        li.textContent = user;
+        usersList.appendChild(li);
+      });
+    }
+  }
+</script>
+</body>
+</html>
